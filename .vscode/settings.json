@@ -1,0 +1,6 @@
+{
+  "prolog.executablePath": "C:\\Program Files\\swipl\\bin\\swipl.exe",
+  "files.associations": {
+    "*.pl": "prolog"
+  }
+}
