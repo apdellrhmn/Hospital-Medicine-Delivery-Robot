@@ -9,6 +9,12 @@ test(pickup_at_pharmacy_succeeds) :-
 test(pickup_outside_pharmacy_fails, [fail]) :-
     pick_up_medicine(state(corridor, pharmacy), _).
 
+test(pickup_from_patient_room_succeeds) :-
+    pick_up_medicine(state(patient_room_3, patient_room_3), state(patient_room_3, carried)).
+
+test(pickup_when_robot_and_medicine_apart_fails, [fail]) :-
+    pick_up_medicine(state(pharmacy, patient_room_3), _).
+
 test(drop_at_room3_succeeds) :-
     drop_medicine(state(patient_room_3, carried), state(patient_room_3, patient_room_3)).
 
