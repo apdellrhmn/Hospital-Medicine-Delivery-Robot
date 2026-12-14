@@ -42,4 +42,16 @@ test(plan_to_dynamically_added_room) :-
         ),
         set_target_room(patient_room_3)).
 
+test(medicine_in_other_room_is_collected_and_delivered) :-
+    gensym(patient_room_test_, Room),
+    add_patient_room(Room),
+    setup_call_cleanup(
+        set_target_room(Room),
+        ( plan(state(patient_room_3, patient_room_3), Plan),
+          execute_plan(state(patient_room_3, patient_room_3), Plan, Final),
+          assertion(Final == state(Room, Room)),
+          goal(Final)
+        ),
+        set_target_room(patient_room_3)).
+
 :- end_tests(planner).
