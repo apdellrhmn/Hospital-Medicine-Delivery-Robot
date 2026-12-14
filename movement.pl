@@ -7,6 +7,7 @@
 ]).
 
 :- use_module(world).
+:- use_module(medicine).
 
 % move(From, To, CurrentState, NextState)
 % Preconditions: CurrentState is valid, robot is at From, From and To are connected.
