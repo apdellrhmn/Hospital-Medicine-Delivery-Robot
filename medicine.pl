@@ -22,7 +22,9 @@ set_target_room(Room) :-
     retractall(target_room(_)),
     assertz(target_room(Room)).
 
-pick_up_medicine(state(pharmacy, pharmacy), state(pharmacy, carried)).
+pick_up_medicine(state(Room, Room), state(Room, carried)) :-
+    medicine_place(Room),
+    Room \= carried.
 
 drop_medicine(state(Room, carried), state(Room, Room)) :-
     target_room(Room).
