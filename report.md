@@ -1,3 +1,5 @@
+# report
+
 # Project Report: Hospital Medicine Delivery Robot
 
 ## 1. Problem Scenario & World Map
@@ -13,7 +15,7 @@ The robot transports medicine from the pharmacy through the corridor to a patien
 ## 2. Action Specifications (Preconditions & Effects)
 
 1. `move(From, To, state(From, Med), state(To, Med))`: Requires `valid_state/1` and `connected(From, To)`. Updates robot location while preserving medicine status.
-2. `pick_up_medicine(state(pharmacy, pharmacy), state(pharmacy, carried))`: Requires robot and medicine both at `pharmacy`. Transitions medicine to `carried`.
+2. `pick_up_medicine(state(Room, Room), state(Room, carried))`: Requires the robot and the medicine to be in the same valid medicine location (`pharmacy` or any patient room, never `carried`). Transitions medicine to `carried`. This allows the planner to start from any valid state, including medicine left in a different patient room.
 3. `drop_medicine(state(Room, carried), state(Room, Room))`: Requires the robot to be at the selected target room while carrying medicine. Satisfies `goal/1`.
 
 ## 3. Search Strategy (BFS with Visited Tracking)
@@ -23,16 +25,17 @@ The robot transports medicine from the pharmacy through the corridor to a patien
 ## 4. Demonstration Query Results
 
 1. **Query 1:** `?- plan(state(pharmacy, pharmacy), Plan).`
-   - **Plan:** `[pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
-   - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
+    - **Plan:** `[pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
+    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
 2. **Query 2:** `?- plan(state(corridor, pharmacy), Plan).`
-   - **Plan:** `[move(corridor, pharmacy), pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
-   - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
+    - **Plan:** `[move(corridor, pharmacy), pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
+    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
 3. **Query 3:** `?- plan(state(corridor, carried), Plan).`
-   - **Plan:** `[move(corridor, patient_room_3), drop_medicine]`
-   - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
+    - **Plan:** `[move(corridor, patient_room_3), drop_medicine]`
+    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
 4. **Already at Goal:** `?- plan(state(patient_room_3, patient_room_3), []).` succeeds with empty plan `[]`.
-5. **Invalid Input:** `?- plan(state(unknown_ward, pharmacy), _).` fails cleanly.
+5. **Medicine in another room:** after `add_patient_room(icu_1)` and `set_target_room(icu_1)`, `?- plan(state(patient_room_3, patient_room_3), Plan).` gives `[pick_up_medicine, move(patient_room_3, corridor), move(corridor, icu_1), drop_medicine]`.
+6. **Invalid Input:** `?- plan(state(unknown_ward, pharmacy), _).` fails cleanly.
 
 ## 5. Team Work Allocation
 
